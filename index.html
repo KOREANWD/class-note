@@ -31,6 +31,7 @@ a{color:var(--accent);display:inline-block;padding:6px 0 0;font-size:14px}
 <h2>🎒 준비물</h2><div class="card" id="items"></div>
 <h2>📅 일정</h2><div id="events"></div>
 <h2>🍚 식단</h2><div class="card" id="meal"></div>
+<p><a href="https://www.kidsnote.com/service/notice" target="_blank" rel="noopener noreferrer">키즈노트 공지사항 원문 보기 ›</a></p>
 <p class="sub">키즈노트 내용을 자동으로 정리합니다. 틀릴 수 있으니 중요한 내용은 원문을 확인하세요.</p>
 </main>
 <script type="application/json" id="data">
@@ -122,8 +123,9 @@ if(d.special[cur]){const c=el('div','card');c.append(el('div','','특별활동: 
 if(!cards.length){const c=el('div','card');c.append(el('div','sub','등록된 일정이 없습니다.'));cards.push(c)}
 $('events').replaceChildren(...cards);
 const m=d.meals[cur];
-if(m){const dl=el('dl');[['오전 간식',m.am],['점심',m.lunch],['오후 간식',m.pm]].forEach(([k,v])=>v&&dl.append(el('dt','',k),el('dd','',v)));$('meal').replaceChildren(dl,link('https://www.kidsnote.com/service/meal','키즈노트 식단표 보기 ›'))}
+if(m){const dl=el('dl');[['오전 간식',m.am],['점심',m.lunch],['오후 간식',m.pm]].forEach(([k,v])=>v&&dl.append(el('dt','',k),el('dd','',v)));$('meal').replaceChildren(dl)}
 else $('meal').replaceChildren(el('div','sub','식단이 아직 등록되지 않았습니다.'));
+$('meal').append(el('br'),link('https://www.kidsnote.com/service/meal','키즈노트 식단표 보기 ›'));
 }
 $('updated').textContent='마지막 업데이트 '+label(d.updated);
 $('prev').onclick=()=>{cur=add(cur,-1);show()};$('nextday').onclick=()=>{cur=add(cur,1);show()};
