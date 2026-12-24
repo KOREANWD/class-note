@@ -248,6 +248,11 @@ a{color:var(--accent);display:inline-block;padding:6px 0 0;font-size:14px}
    "lunch": "쇠고기카레라이스, 팽이버섯맑은국, 스크램블에그, 깍두기",
    "pm": "사과, 우유"
   },
+  "2026-12-24": {
+   "am": "북어죽",
+   "lunch": "기장밥, 미니우동, 순살찜닭, 브로콜리흑임자소스무침, 깍두기",
+   "pm": "귤, 우유"
+  },
   "2027-01-04": {
    "am": "새우죽",
    "lunch": "혼합잡곡밥, 바지락맑은국, 안동찜닭, 봄동두부무침, 깍두기",
@@ -379,7 +384,7 @@ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new 
 const add=(s,n)=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
 const dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
 const label=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일(${'일월화수목금토'[dow(s)]})`;
-let cur=add(today,1);
+let cur=today;
 function link(url,text){const a=el('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 const origin=(box,id)=>{if(/^\d+$/.test(id||'')){box.append(el('br'),link('https://www.kidsnote.com/service/notice/'+id,'키즈노트 원문 보기 ›'))}};
 function show(){
