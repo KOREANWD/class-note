@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>알림장</title>
+<title>풀잎2반 일정·준비물</title>
 <style>
 :root{--bg:#f6f7f3;--card:#fff;--fg:#1f2a24;--sub:#66736b;--accent:#2f7d52;--on:#fff;--line:#e2e6df}
 @media (prefers-color-scheme:dark){:root{--bg:#141815;--card:#1d231f;--fg:#e8ede9;--sub:#9aa89f;--accent:#6fcf97;--on:#10231a;--line:#2d352f}}
@@ -19,21 +19,10 @@ button{background:var(--card);color:var(--fg);border:1px solid var(--line);borde
 .quick{display:flex;gap:8px;margin-top:8px}.quick button{flex:1}
 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:var(--sub)}dd{margin:0}
-input{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);margin:12px 0}
-[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main id="lock">
-<h1>알림장</h1>
-<form id="form">
-<label for="pw">비밀번호를 입력하세요</label>
-<input id="pw" type="password" autocomplete="current-password" required>
-<button type="submit">열기</button>
-<p class="sub" id="msg" role="alert"></p>
-</form>
-</main>
-<main id="app" hidden>
+<main>
 <h1>풀잎2반 일정·준비물</h1>
 <div class="sub" id="updated"></div>
 <nav><button id="prev" aria-label="이전 날">◀</button><strong id="day"></strong><button id="nextday" aria-label="다음 날">▶</button></nav>
@@ -43,9 +32,64 @@ input{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px soli
 <h2>🍚 식단</h2><div class="card" id="meal"></div>
 <p class="sub">키즈노트 내용을 자동으로 정리합니다. 틀릴 수 있으니 중요한 내용은 원문을 확인하세요.</p>
 </main>
+<script type="application/json" id="data">
+{
+ "updated": "2026-12-24",
+ "seen": [
+  "74810236",
+  "74961146"
+ ],
+ "events": [
+  {
+   "date": "2026-12-18",
+   "title": "정관 어린이 박물관 견학",
+   "note": "9시 30분까지 등원, 9시 45분 출발",
+   "items": "원복, 운동화, 음료수 1병"
+  },
+  {
+   "date": "2026-12-18",
+   "title": "3분기 운영위원회"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "12월 보육료 결제 마감",
+   "note": "결제 기간 12/14~12/24"
+  },
+  {
+   "date": "2026-12-25",
+   "title": "성탄절 (휴일)"
+  }
+ ],
+ "weekly": {
+  "1": "세탁한 이불·베개"
+ },
+ "special": {
+  "2026-12-21": "노리랑 오감",
+  "2026-12-22": "자석 블럭",
+  "2026-12-23": "유아 체육",
+  "2026-12-24": "영어"
+ },
+ "meals": {
+  "2026-12-21": {
+   "am": "애호박죽",
+   "lunch": "현미잡곡밥, 무챗국, 잘게썬오징어볶음, 코울슬로샐러드, 김치",
+   "pm": "단감, 우유"
+  },
+  "2026-12-22": {
+   "am": "밤단팥죽",
+   "lunch": "백미밥, 꽃게된장국, 돼지고기콩나물찜, 단배추나물, 깍두기",
+   "pm": "어묵탕"
+  },
+  "2026-12-23": {
+   "am": "잔멸치죽",
+   "lunch": "쇠고기카레라이스, 팽이버섯맑은국, 스크램블에그, 깍두기",
+   "pm": "사과, 우유"
+  }
+ }
+}
+</script>
 <script>
-const P={"salt": "/jn7lgLaSFGm5vKIw2b6HA==", "iv": "uTdtT7vU0sWdcYQY", "iter": 600000, "data": "x0IMj1X0N/2YK+mzS2ILHiiPeSsB7g5VSNe4p2oxD7EPeskJb6d7fauUWnPeB+7N2JBeWhNGnmp3zKlvF7l5dOJRuD/zyiRBjM7/62mb5MUFPUQuAkdclLWfOd51COvETKSMHtSKaqAuJZEoJRVfir3MgPFOlvxLd/qNTt441VmfFnSo9BZ6P5rzo0TUhSSmChpgHfhY3gGUAih/PC1Hj4qRJ6CfDzVfd/IzY71LgYzryEhCMMLyN0UqZPYz+SJy1SmNDLTs/x/Ci+ZMBSm4hF1DHQNzwMkGB3DHJ4Rpm9bM7TbShcjnKeE5Ltb2crK/PttJpOAgGOYBLfnicGZ4uaA6C5Hs+9WAaVnM1+WPjqG0RYrKwkH7wCznAXentY96ywd8TDuo/kjdeYnqpLC6xgHbWd/Qrh5jk8IRnN0UCUqCgPkDBoEA5HFiozqMceNuthbiGt6miBu3OESk7xpd3PjfJaIdRSG7VcvXpONTdJeQckB889DW9zlJ/cHY3PnNoWlal6kPaK6GwbC673WruHsCGg6wTTRUeBKsFkIOAJ5NJcCm/fgVXr0uNSQ98OHc8M0zeaDaowycE6+SORNX8MWX4a7RWYo/9IztTUutTpTho8HEQCIDUwNTxqwTcO3FgKob2MybeLVdBIhGCii5HdwHzG31OKFV9IWIVcEWDeRw+jTBMl44ihZEZAqWz/vPwEVRqaAyZrPROSxQSeZg+UyzsOxeTWimfSJ2CDFMA7XwCCGQYHaMEIJr1U9dPipExUmzU8TGfJUxmGyvgq2VAIzXeAht9dGaw5JwwT3/V1YIkxg1f2AiZlghmo9DdT1XKjOuGAX91uw90SyjQI+7q5ZYDf5xVfrIHWHEkMnCx6ggFzRr4WO+LUui0955FsT1nk0qLjFQxf0v54i5mQpU+wuTVr7kqsGyCL1WqCcJ6oEuqJXg3YHifOmErtSVKAt6fRymHmR0pYSRv13ZOIHVoYLR29hpYonvgpKak4FkfIxY6SbSIb1Oup6jQk9P6HaPTO2eUrER1UyOgfIqoGICk8jPbYWoV3ibHK9TGptEOflMSluPyqXfXYEUElnks/lDD3POhBLsIFL+QLR+6PabkEDSMOfNARZPQLrRwJ/i1fJ6+xXFw4IKMd8lRgwrsROHdFHT9VcWz7m4ZlErrfR+U0RASZSsmb0EY1jPhe67uI/UupUPymKDXpi3QBhRU0jYwgCQqJLVrcXI02wBHOBw+FGFDKl18pL0GYRHSvTEKu9EGM/cbf4jzYh1AOeJJ00bDpzp7ciA3rjHNwvPQaOjg75n6VhzG82VWsJUJFXy0g1XrjJymjZ27peEHFBvvnzhFs5VthIcZ7sn2FZfR9Lv+6K3W86LiJ1SHk8uu5NuJnftARXC2gbb437CrI8/e9A51zqrYPDgNN31PQLvWtwkwO/jX8QO/xrX9w=="};
-function start(d){
+const d=JSON.parse(document.getElementById('data').textContent);
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
@@ -72,20 +116,6 @@ $('updated').textContent='마지막 업데이트 '+label(d.updated);
 $('prev').onclick=()=>{cur=add(cur,-1);show()};$('nextday').onclick=()=>{cur=add(cur,1);show()};
 $('today').onclick=()=>{cur=today;show()};$('tomorrow').onclick=()=>{cur=add(today,1);show()};
 show();
-}
-const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pw){
-const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);
-const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(P.salt),iterations:P.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(P.iv)},key,bytes(P.data));
-start(JSON.parse(new TextDecoder().decode(plain)));
-document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;
-try{localStorage.setItem('alimjang-pw',pw)}catch(e){}
-}
-document.getElementById('form').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('msg');m.textContent='확인 중…';
-try{await unlock(document.getElementById('pw').value)}catch(err){m.textContent='비밀번호가 맞지 않습니다.'}};
-let saved=null;try{saved=localStorage.getItem('alimjang-pw')}catch(e){}
-if(saved)unlock(saved).catch(()=>{});
 </script>
 </body>
 </html>
