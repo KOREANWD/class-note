@@ -125,7 +125,6 @@ $('events').replaceChildren(...cards);
 const m=d.meals[cur];
 if(m){const dl=el('dl');[['오전 간식',m.am],['점심',m.lunch],['오후 간식',m.pm]].forEach(([k,v])=>v&&dl.append(el('dt','',k),el('dd','',v)));$('meal').replaceChildren(dl)}
 else $('meal').replaceChildren(el('div','sub','식단이 아직 등록되지 않았습니다.'));
-$('meal').append(el('br'),link('https://www.kidsnote.com/service/meal','키즈노트 식단표 보기 ›'));
 }
 $('updated').textContent='마지막 업데이트 '+label(d.updated);
 $('prev').onclick=()=>{cur=add(cur,-1);show()};$('nextday').onclick=()=>{cur=add(cur,1);show()};
