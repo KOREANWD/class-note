@@ -16,7 +16,6 @@ h1{font-size:21px;margin:0 0 2px}h2{font-size:15px;margin:20px 0 8px;color:var(-
 nav{display:flex;align-items:center;gap:8px;margin-top:16px}
 nav strong{flex:1;text-align:center;font-size:19px}
 button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
-.quick{display:flex;gap:8px;margin-top:8px}.quick button{flex:1}
 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:var(--sub)}dd{margin:0}
 a{color:var(--accent);display:inline-block;padding:6px 0 0;font-size:14px}
@@ -43,7 +42,6 @@ a{color:var(--accent);display:inline-block;padding:6px 0 0;font-size:14px}
 </section>
 <section id="dayview">
 <nav><button id="prev" aria-label="이전 날">◀</button><strong id="day"></strong><button id="nextday" aria-label="다음 날">▶</button></nav>
-<div class="quick"><button id="today">오늘</button><button id="tomorrow">내일</button></div>
 <h2>🎒 준비물</h2><div class="card" id="items"></div>
 <h2>📅 일정</h2><div id="events"></div>
 <h2>🍚 식단</h2><div class="card" id="meal"></div>
@@ -389,7 +387,6 @@ function link(url,text){const a=el('a','',text);a.href=url;a.target='_blank';a.r
 const origin=(box,id)=>{if(/^\d+$/.test(id||'')){box.append(el('br'),link('https://www.kidsnote.com/service/notice/'+id,'키즈노트 원문 보기 ›'))}};
 function show(){
 $('day').textContent=label(cur);
-$('today').setAttribute('aria-pressed',cur===today);$('tomorrow').setAttribute('aria-pressed',cur===add(today,1));
 const ev=d.events.filter(e=>e.date===cur);
 const items=ev.map(e=>e.items).filter(Boolean);
 if(d.weekly[dow(cur)]&&!ev.some(e=>e.title.includes('휴일')))items.push(d.weekly[dow(cur)]);
@@ -430,7 +427,6 @@ $('tabcal').onclick=()=>{ym=cur.slice(0,7);view(true)};$('tabday').onclick=()=>v
 view(false);
 $('updated').textContent='마지막 업데이트 '+label(d.updated);
 $('prev').onclick=()=>{cur=add(cur,-1);show()};$('nextday').onclick=()=>{cur=add(cur,1);show()};
-$('today').onclick=()=>{cur=today;show()};$('tomorrow').onclick=()=>{cur=add(today,1);show()};
 show();
 </script>
 </body>
