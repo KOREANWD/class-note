@@ -97,6 +97,11 @@ a{color:var(--accent);display:inline-block;padding:6px 0 0;font-size:14px}
   "2026-12-22": "74961146",
   "2026-12-23": "74961146",
   "2026-12-24": "74961146"
+ },
+ "mealSrc": {
+  "2026-12-21": "55138490",
+  "2026-12-22": "55158138",
+  "2026-12-23": "55177698"
  }
 }
 </script>
@@ -125,6 +130,8 @@ $('events').replaceChildren(...cards);
 const m=d.meals[cur];
 if(m){const dl=el('dl');[['오전 간식',m.am],['점심',m.lunch],['오후 간식',m.pm]].forEach(([k,v])=>v&&dl.append(el('dt','',k),el('dd','',v)));$('meal').replaceChildren(dl)}
 else $('meal').replaceChildren(el('div','sub','식단이 아직 등록되지 않았습니다.'));
+const ms=(d.mealSrc||{})[cur];
+if(/^\d+$/.test(ms||''))$('meal').append(el('br'),link('https://www.kidsnote.com/service/meal#'+ms,'실제 식단 사진 보기 ›'));
 }
 $('updated').textContent='마지막 업데이트 '+label(d.updated);
 $('prev').onclick=()=>{cur=add(cur,-1);show()};$('nextday').onclick=()=>{cur=add(cur,1);show()};
