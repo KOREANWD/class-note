@@ -20,17 +20,34 @@ button{background:var(--card);color:var(--fg);border:1px solid var(--line);borde
 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:var(--sub)}dd{margin:0}
 a{color:var(--accent);display:inline-block;padding:6px 0 0;font-size:14px}
+.tabs{display:flex;gap:8px;margin-top:14px}.tabs button{flex:1}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px}
+.grid .wd{text-align:center;font-size:12px;color:var(--sub)}
+.grid button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;min-height:66px;padding:3px 2px;border-radius:8px;min-width:0;overflow:hidden}
+.grid .num{font-size:13px;text-align:center}
+.grid .tag{font-size:10px;line-height:1.25;color:var(--accent);overflow:hidden;white-space:nowrap;text-align:left}
+.grid .red,.grid .red .tag{color:#d0453a}
+.grid .now{border:2px solid var(--accent);font-weight:700}
 </style>
 </head>
 <body>
 <main>
 <h1>풀잎2반 일정·준비물</h1>
 <div class="sub" id="updated"></div>
+<div class="tabs"><button id="tabday">하루 보기</button><button id="tabcal">달력 보기</button></div>
+<section id="calview" hidden>
+<nav><button id="mprev" aria-label="이전 달">◀</button><strong id="month"></strong><button id="mnext" aria-label="다음 달">▶</button></nav>
+<div class="grid" id="grid"></div>
+<p class="sub">🎒 준비물이 있는 날 · 날짜를 누르면 자세히 볼 수 있습니다.</p>
+</section>
+<section id="dayview">
 <nav><button id="prev" aria-label="이전 날">◀</button><strong id="day"></strong><button id="nextday" aria-label="다음 날">▶</button></nav>
 <div class="quick"><button id="today">오늘</button><button id="tomorrow">내일</button></div>
 <h2>🎒 준비물</h2><div class="card" id="items"></div>
 <h2>📅 일정</h2><div id="events"></div>
 <h2>🍚 식단</h2><div class="card" id="meal"></div>
+</section>
 <p><a href="https://www.kidsnote.com/service/notice" target="_blank" rel="noopener noreferrer">키즈노트 공지사항 원문 보기 ›</a></p>
 <p class="sub">키즈노트 내용을 자동으로 정리합니다. 틀릴 수 있으니 중요한 내용은 원문을 확인하세요.</p>
 </main>
@@ -382,6 +399,30 @@ else $('meal').replaceChildren(el('div','sub','식단이 아직 등록되지 않
 const ms=(d.mealSrc||{})[cur];
 if(/^\d+$/.test(ms||''))$('meal').append(el('br'),link('https://www.kidsnote.com/service/meal#'+ms,'실제 식단 사진 보기 ›'));
 }
+let ym=today.slice(0,7);
+function calendar(){
+$('month').textContent=`${ym.slice(0,4)}년 ${+ym.slice(5)}월`;
+const first=ym+'-01',cells=[...'일월화수목금토'].map(w=>el('div','wd',w));
+for(let i=0;i<dow(first);i++)cells.push(el('div'));
+for(let s=first;s.startsWith(ym);s=add(s,1)){
+const ev=d.events.filter(e=>e.date===s),off=dow(s)===0||ev.some(e=>e.title.includes('휴일'));
+const b=el('button',(off?'red ':'')+(s===today?'now':''));
+const bag=ev.some(e=>e.items);
+b.append(el('span','num',+s.slice(8)+(bag?' 🎒':'')));
+ev.slice(0,2).forEach(e=>b.append(el('span','tag',e.title.replace(/ \(휴일\)$/,''))));
+if(ev.length>2)b.append(el('span','tag','+'+(ev.length-2)));
+b.setAttribute('aria-label',[label(s),...ev.map(e=>e.title)].join(', '));
+b.onclick=()=>{cur=s;show();view(false);scrollTo(0,0)};
+cells.push(b)}
+$('grid').replaceChildren(...cells)}
+function view(cal){
+$('calview').hidden=!cal;$('dayview').hidden=cal;
+$('tabcal').setAttribute('aria-pressed',cal);$('tabday').setAttribute('aria-pressed',!cal);
+if(cal)calendar()}
+const month=n=>{const t=new Date(ym+'-01T00:00:00Z');t.setUTCMonth(t.getUTCMonth()+n);ym=t.toISOString().slice(0,7);calendar()};
+$('mprev').onclick=()=>month(-1);$('mnext').onclick=()=>month(1);
+$('tabcal').onclick=()=>{ym=cur.slice(0,7);view(true)};$('tabday').onclick=()=>view(false);
+view(false);
 $('updated').textContent='마지막 업데이트 '+label(d.updated);
 $('prev').onclick=()=>{cur=add(cur,-1);show()};$('nextday').onclick=()=>{cur=add(cur,1);show()};
 $('today').onclick=()=>{cur=today;show()};$('tomorrow').onclick=()=>{cur=add(today,1);show()};
