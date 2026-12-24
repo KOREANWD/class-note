@@ -19,6 +19,7 @@ button{background:var(--card);color:var(--fg);border:1px solid var(--line);borde
 .quick{display:flex;gap:8px;margin-top:8px}.quick button{flex:1}
 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:var(--sub)}dd{margin:0}
+a{color:var(--accent);display:inline-block;padding:6px 0 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -44,20 +45,24 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:va
    "date": "2026-12-18",
    "title": "정관 어린이 박물관 견학",
    "note": "9시 30분까지 등원, 9시 45분 출발",
-   "items": "원복, 운동화, 음료수 1병"
+   "items": "원복, 운동화, 음료수 1병",
+   "src": "74810236"
   },
   {
    "date": "2026-12-18",
-   "title": "3분기 운영위원회"
+   "title": "3분기 운영위원회",
+   "src": "74810236"
   },
   {
    "date": "2026-12-24",
    "title": "12월 보육료 결제 마감",
-   "note": "결제 기간 12/14~12/24"
+   "note": "결제 기간 12/14~12/24",
+   "src": "74810236"
   },
   {
    "date": "2026-12-25",
-   "title": "성탄절 (휴일)"
+   "title": "성탄절 (휴일)",
+   "src": "74961146"
   }
  ],
  "weekly": {
@@ -85,6 +90,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:va
    "lunch": "쇠고기카레라이스, 팽이버섯맑은국, 스크램블에그, 깍두기",
    "pm": "사과, 우유"
   }
+ },
+ "specialSrc": {
+  "2026-12-21": "74961146",
+  "2026-12-22": "74961146",
+  "2026-12-23": "74961146",
+  "2026-12-24": "74961146"
  }
 }
 </script>
@@ -97,6 +108,8 @@ const add=(s,n)=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n
 const dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
 const label=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일(${'일월화수목금토'[dow(s)]})`;
 let cur=add(today,1);
+function link(url,text){const a=el('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+const origin=(box,id)=>{if(/^\d+$/.test(id||'')){box.append(el('br'),link('https://www.kidsnote.com/service/notice/'+id,'키즈노트 원문 보기 ›'))}};
 function show(){
 $('day').textContent=label(cur);
 $('today').setAttribute('aria-pressed',cur===today);$('tomorrow').setAttribute('aria-pressed',cur===add(today,1));
@@ -104,12 +117,12 @@ const ev=d.events.filter(e=>e.date===cur);
 const items=ev.map(e=>e.items).filter(Boolean);
 if(d.weekly[dow(cur)]&&!ev.some(e=>e.title.includes('휴일')))items.push(d.weekly[dow(cur)]);
 $('items').replaceChildren(...(items.length?items.map(t=>el('div','',t)):[el('div','sub','안내된 준비물이 없습니다.')]));
-const cards=ev.map(e=>{const c=el('div','card');c.append(el('div','',e.title));if(e.note)c.append(el('div','sub',e.note));return c});
-if(d.special[cur]){const c=el('div','card');c.append(el('div','','특별활동: '+d.special[cur]));cards.push(c)}
+const cards=ev.map(e=>{const c=el('div','card');c.append(el('div','',e.title));if(e.note)c.append(el('div','sub',e.note));origin(c,e.src);return c});
+if(d.special[cur]){const c=el('div','card');c.append(el('div','','특별활동: '+d.special[cur]));origin(c,(d.specialSrc||{})[cur]);cards.push(c)}
 if(!cards.length){const c=el('div','card');c.append(el('div','sub','등록된 일정이 없습니다.'));cards.push(c)}
 $('events').replaceChildren(...cards);
 const m=d.meals[cur];
-if(m){const dl=el('dl');[['오전 간식',m.am],['점심',m.lunch],['오후 간식',m.pm]].forEach(([k,v])=>v&&dl.append(el('dt','',k),el('dd','',v)));$('meal').replaceChildren(dl)}
+if(m){const dl=el('dl');[['오전 간식',m.am],['점심',m.lunch],['오후 간식',m.pm]].forEach(([k,v])=>v&&dl.append(el('dt','',k),el('dd','',v)));$('meal').replaceChildren(dl,link('https://www.kidsnote.com/service/meal','키즈노트 식단표 보기 ›'))}
 else $('meal').replaceChildren(el('div','sub','식단이 아직 등록되지 않았습니다.'));
 }
 $('updated').textContent='마지막 업데이트 '+label(d.updated);
