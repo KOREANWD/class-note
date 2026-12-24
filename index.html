@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>알림장</title>
+<style>
+:root{--bg:#f6f7f3;--card:#fff;--fg:#1f2a24;--sub:#66736b;--accent:#2f7d52;--on:#fff;--line:#e2e6df}
+@media (prefers-color-scheme:dark){:root{--bg:#141815;--card:#1d231f;--fg:#e8ede9;--sub:#9aa89f;--accent:#6fcf97;--on:#10231a;--line:#2d352f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:21px;margin:0 0 2px}h2{font-size:15px;margin:20px 0 8px;color:var(--accent)}
+.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+nav{display:flex;align-items:center;gap:8px;margin-top:16px}
+nav strong{flex:1;text-align:center;font-size:19px}
+button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+.quick{display:flex;gap:8px;margin-top:8px}.quick button{flex:1}
+button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:var(--sub)}dd{margin:0}
+input{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);margin:12px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="lock">
+<h1>알림장</h1>
+<form id="form">
+<label for="pw">비밀번호를 입력하세요</label>
+<input id="pw" type="password" autocomplete="current-password" required>
+<button type="submit">열기</button>
+<p class="sub" id="msg" role="alert"></p>
+</form>
+</main>
+<main id="app" hidden>
+<h1>풀잎2반 일정·준비물</h1>
+<div class="sub" id="updated"></div>
+<nav><button id="prev" aria-label="이전 날">◀</button><strong id="day"></strong><button id="nextday" aria-label="다음 날">▶</button></nav>
+<div class="quick"><button id="today">오늘</button><button id="tomorrow">내일</button></div>
+<h2>🎒 준비물</h2><div class="card" id="items"></div>
+<h2>📅 일정</h2><div id="events"></div>
+<h2>🍚 식단</h2><div class="card" id="meal"></div>
+<p class="sub">키즈노트 내용을 자동으로 정리합니다. 틀릴 수 있으니 중요한 내용은 원문을 확인하세요.</p>
+</main>
+<script>
+const P={"salt": "/jn7lgLaSFGm5vKIw2b6HA==", "iv": "uTdtT7vU0sWdcYQY", "iter": 600000, "data": "x0IMj1X0N/2YK+mzS2ILHiiPeSsB7g5VSNe4p2oxD7EPeskJb6d7fauUWnPeB+7N2JBeWhNGnmp3zKlvF7l5dOJRuD/zyiRBjM7/62mb5MUFPUQuAkdclLWfOd51COvETKSMHtSKaqAuJZEoJRVfir3MgPFOlvxLd/qNTt441VmfFnSo9BZ6P5rzo0TUhSSmChpgHfhY3gGUAih/PC1Hj4qRJ6CfDzVfd/IzY71LgYzryEhCMMLyN0UqZPYz+SJy1SmNDLTs/x/Ci+ZMBSm4hF1DHQNzwMkGB3DHJ4Rpm9bM7TbShcjnKeE5Ltb2crK/PttJpOAgGOYBLfnicGZ4uaA6C5Hs+9WAaVnM1+WPjqG0RYrKwkH7wCznAXentY96ywd8TDuo/kjdeYnqpLC6xgHbWd/Qrh5jk8IRnN0UCUqCgPkDBoEA5HFiozqMceNuthbiGt6miBu3OESk7xpd3PjfJaIdRSG7VcvXpONTdJeQckB889DW9zlJ/cHY3PnNoWlal6kPaK6GwbC673WruHsCGg6wTTRUeBKsFkIOAJ5NJcCm/fgVXr0uNSQ98OHc8M0zeaDaowycE6+SORNX8MWX4a7RWYo/9IztTUutTpTho8HEQCIDUwNTxqwTcO3FgKob2MybeLVdBIhGCii5HdwHzG31OKFV9IWIVcEWDeRw+jTBMl44ihZEZAqWz/vPwEVRqaAyZrPROSxQSeZg+UyzsOxeTWimfSJ2CDFMA7XwCCGQYHaMEIJr1U9dPipExUmzU8TGfJUxmGyvgq2VAIzXeAht9dGaw5JwwT3/V1YIkxg1f2AiZlghmo9DdT1XKjOuGAX91uw90SyjQI+7q5ZYDf5xVfrIHWHEkMnCx6ggFzRr4WO+LUui0955FsT1nk0qLjFQxf0v54i5mQpU+wuTVr7kqsGyCL1WqCcJ6oEuqJXg3YHifOmErtSVKAt6fRymHmR0pYSRv13ZOIHVoYLR29hpYonvgpKak4FkfIxY6SbSIb1Oup6jQk9P6HaPTO2eUrER1UyOgfIqoGICk8jPbYWoV3ibHK9TGptEOflMSluPyqXfXYEUElnks/lDD3POhBLsIFL+QLR+6PabkEDSMOfNARZPQLrRwJ/i1fJ6+xXFw4IKMd8lRgwrsROHdFHT9VcWz7m4ZlErrfR+U0RASZSsmb0EY1jPhe67uI/UupUPymKDXpi3QBhRU0jYwgCQqJLVrcXI02wBHOBw+FGFDKl18pL0GYRHSvTEKu9EGM/cbf4jzYh1AOeJJ00bDpzp7ciA3rjHNwvPQaOjg75n6VhzG82VWsJUJFXy0g1XrjJymjZ27peEHFBvvnzhFs5VthIcZ7sn2FZfR9Lv+6K3W86LiJ1SHk8uu5NuJnftARXC2gbb437CrI8/e9A51zqrYPDgNN31PQLvWtwkwO/jX8QO/xrX9w=="};
+function start(d){
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+const add=(s,n)=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
+const label=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일(${'일월화수목금토'[dow(s)]})`;
+let cur=add(today,1);
+function show(){
+$('day').textContent=label(cur);
+$('today').setAttribute('aria-pressed',cur===today);$('tomorrow').setAttribute('aria-pressed',cur===add(today,1));
+const ev=d.events.filter(e=>e.date===cur);
+const items=ev.map(e=>e.items).filter(Boolean);
+if(d.weekly[dow(cur)]&&!ev.some(e=>e.title.includes('휴일')))items.push(d.weekly[dow(cur)]);
+$('items').replaceChildren(...(items.length?items.map(t=>el('div','',t)):[el('div','sub','안내된 준비물이 없습니다.')]));
+const cards=ev.map(e=>{const c=el('div','card');c.append(el('div','',e.title));if(e.note)c.append(el('div','sub',e.note));return c});
+if(d.special[cur]){const c=el('div','card');c.append(el('div','','특별활동: '+d.special[cur]));cards.push(c)}
+if(!cards.length){const c=el('div','card');c.append(el('div','sub','등록된 일정이 없습니다.'));cards.push(c)}
+$('events').replaceChildren(...cards);
+const m=d.meals[cur];
+if(m){const dl=el('dl');[['오전 간식',m.am],['점심',m.lunch],['오후 간식',m.pm]].forEach(([k,v])=>v&&dl.append(el('dt','',k),el('dd','',v)));$('meal').replaceChildren(dl)}
+else $('meal').replaceChildren(el('div','sub','식단이 아직 등록되지 않았습니다.'));
+}
+$('updated').textContent='마지막 업데이트 '+label(d.updated);
+$('prev').onclick=()=>{cur=add(cur,-1);show()};$('nextday').onclick=()=>{cur=add(cur,1);show()};
+$('today').onclick=()=>{cur=today;show()};$('tomorrow').onclick=()=>{cur=add(today,1);show()};
+show();
+}
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(P.salt),iterations:P.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(P.iv)},key,bytes(P.data));
+start(JSON.parse(new TextDecoder().decode(plain)));
+document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;
+try{localStorage.setItem('alimjang-pw',pw)}catch(e){}
+}
+document.getElementById('form').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('msg');m.textContent='확인 중…';
+try{await unlock(document.getElementById('pw').value)}catch(err){m.textContent='비밀번호가 맞지 않습니다.'}};
+let saved=null;try{saved=localStorage.getItem('alimjang-pw')}catch(e){}
+if(saved)unlock(saved).catch(()=>{});
+</script>
+</body>
+</html>
